@@ -10,10 +10,14 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminUmkmController;
+use App\Http\Controllers\AdminVisualizationController;
+use App\Http\Controllers\AdminIngredientCategoryController;
 
-// ========================================
-// HALAMAN AWAL
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| HALAMAN AWAL
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     if (!Auth::check()) {
@@ -27,12 +31,13 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-// ========================================
-// LOGIN DAN REGISTRASI
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| LOGIN DAN REGISTRASI
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware('guest')->group(function () {
-
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -44,12 +49,13 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.post');
-
 });
 
-// ========================================
-// STATUS PENDAFTARAN
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| STATUS PENDAFTARAN UMKM
+|--------------------------------------------------------------------------
+*/
 
 Route::view('/pendaftaran/pending', 'auth.pending')
     ->name('account.pending');
@@ -57,61 +63,91 @@ Route::view('/pendaftaran/pending', 'auth.pending')
 Route::view('/pendaftaran/rejected', 'auth.rejected')
     ->name('account.rejected');
 
-// ========================================
-// LOGOUT
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| LOGOUT
+|--------------------------------------------------------------------------
+*/
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// ========================================
-// ROUTE KHUSUS ADMIN
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| ROUTE KHUSUS ADMIN
+|--------------------------------------------------------------------------
+*/
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'role:admin'])
+    ->group(function () {
 
-    // Dashboard Admin
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
-        ->name('admin.dashboard');
+        // Dashboard Admin
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
 
-    // Admin hanya dapat melihat pembelian
-    Route::get('/admin/pembelian', [PurchaseController::class, 'index'])
-        ->name('admin.pembelian.index');
+        // Data Pembelian
+        Route::get('/pembelian', [PurchaseController::class, 'index'])
+            ->name('pembelian.index');
 
-    // Admin hanya dapat melihat pengeluaran
-    Route::view('/admin/pengeluaran', 'pengeluaran.index')
-        ->name('admin.pengeluaran.index');
-    
-    // Manajemen UMKM
+        // Data Pengeluaran
+        Route::view('/pengeluaran', 'pengeluaran.index')
+            ->name('pengeluaran.index');
 
-// Persetujuan pendaftaran
-    Route::get('/admin/pendaftaran', [AdminUmkmController::class, 'pendaftaran'])
-        ->name('admin.pendaftaran.index');
+        // Persetujuan Pendaftaran UMKM
+        Route::get('/pendaftaran', [AdminUmkmController::class, 'pendaftaran'])
+            ->name('pendaftaran.index');
 
-    Route::post('/admin/pendaftaran/{umkm}/approve', [AdminUmkmController::class, 'approve'])
-        ->name('admin.pendaftaran.approve');
+        Route::post('/pendaftaran/{umkm}/approve', [AdminUmkmController::class, 'approve'])
+            ->name('pendaftaran.approve');
 
-    Route::post('/admin/pendaftaran/{umkm}/reject', [AdminUmkmController::class, 'reject'])
-        ->name('admin.pendaftaran.reject');
+        Route::post('/pendaftaran/{umkm}/reject', [AdminUmkmController::class, 'reject'])
+            ->name('pendaftaran.reject');
 
-// Data seluruh UMKM
-    Route::get('/admin/umkm', [AdminUmkmController::class, 'index'])
-        ->name('admin.umkm.index');
-});
+        // Data Seluruh UMKM
+        Route::get('/umkm', [AdminUmkmController::class, 'index'])
+            ->name('umkm.index');
+
+        // Visualisasi Data
+        Route::get('/visualisasi-data', [AdminVisualizationController::class, 'index'])
+            ->name('visualisasi.index');
+
+        // Pengelolaan Kategori Stok
+        Route::get('/kategori-stok', [AdminIngredientCategoryController::class, 'index'])
+            ->name('kategori-stok.index');
+
+        Route::post('/kategori-stok', [AdminIngredientCategoryController::class, 'store'])
+            ->name('kategori-stok.store');
+
+        Route::put('/kategori-stok/{category}', [AdminIngredientCategoryController::class, 'update'])
+            ->name('kategori-stok.update');
+
+        Route::delete('/kategori-stok/{category}', [AdminIngredientCategoryController::class, 'destroy'])
+            ->name('kategori-stok.destroy');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| ROUTE KHUSUS UMKM
+|--------------------------------------------------------------------------
+*/
 
 
-// ========================================
-// ROUTE KHUSUS UMKM
-// ========================================
+/*
+|--------------------------------------------------------------------------
+| ROUTE KHUSUS UMKM
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth', 'role:umkm'])->group(function () {
 
-    // Dashboard
+    // Dashboard UMKM
     Route::view('/dashboard', 'dashboard.index')
         ->name('dashboard');
 
-    // Stok bahan
+    // Stok Bahan
     Route::view('/stok-bahan', 'stok-bahan.index')
         ->name('stok-bahan.index');
 
@@ -126,11 +162,11 @@ Route::middleware(['auth', 'role:umkm'])->group(function () {
     Route::view('/pengeluaran', 'pengeluaran.index')
         ->name('pengeluaran.index');
 
-    // Analisis data
+    // Analisis Data
     Route::view('/analisis-data', 'analisis-data.index')
         ->name('analisis-data.index');
 
-    // Rekap laporan
+    // Rekap Laporan
     Route::get('/rekap-laporan', [ReportController::class, 'index'])
         ->name('rekap-laporan.index');
 
@@ -156,5 +192,18 @@ Route::middleware(['auth', 'role:umkm'])->group(function () {
 
     Route::delete('/catatan/{note}', [NoteController::class, 'destroy'])
         ->name('notes.destroy');
-
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| DASHBOARD UMKM
+|--------------------------------------------------------------------------
+| Tetap menggunakan URL /dashboard agar tidak mengubah redirect login
+| dan tautan dashboard yang sudah digunakan sebelumnya.
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:umkm'])->get('/dashboard', function () {
+    return view('dashboard.index');
+})->name('dashboard');

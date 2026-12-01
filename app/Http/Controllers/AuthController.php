@@ -36,7 +36,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'business_type' => ['required', 'string', 'max:100'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'digits_between:10,15'],
             'address' => ['required', 'string'],
         ]);
 
@@ -130,7 +130,7 @@ class AuthController extends Controller
     private function redirectByRole(User $user)
     {
         if ($user->isAdmin()) {
-            return redirect()->route('dashboard');
+            return redirect()->route('admin.dashboard');
         }
 
         if ($user->isUmkm()) {

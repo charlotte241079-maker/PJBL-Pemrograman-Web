@@ -192,10 +192,15 @@
                     class="form-control"
                     value="{{ old('phone') }}"
                     placeholder="Contoh: 081234567890"
+                    inputmode="numeric"
+                    pattern="[0-9]{10,15}"
+                    minlength="10"
+                    maxlength="15"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                     required
-                >
+                    >
+                <small class="text-muted">Masukkan 10–15 digit angka tanpa spasi atau tanda baca.</small>
             </div>
-
             <div class="mb-4">
                 <label class="form-label" for="address">Alamat Usaha</label>
                 <textarea

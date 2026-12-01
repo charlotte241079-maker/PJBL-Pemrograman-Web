@@ -63,5 +63,9 @@ class DatabaseSeeder extends Seeder
             ExpenseSeeder::class,
             LaporanSeeder::class,
         ]);
+
+        $this->call([
+            IngredientCategorySeeder::class,
+        ]);
     }
 }

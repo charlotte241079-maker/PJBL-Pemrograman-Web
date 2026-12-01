@@ -1,11 +1,10 @@
-
 :root {
     --cream: #F5F0E6;
     --sage: #87977A;
     --sage-light: #E5EBDD;
     --terracotta: #B97856;
     --brown: #493D32;
-    --light-brown: #D8C7B5;
+    --light-brown: #8b6b48bc;
     --white: #FFFCF7;
 }
 
@@ -25,7 +24,9 @@ body {
     min-height: 100vh;
 }
 
-/* SIDEBAR */
+/* ==========================
+   SIDEBAR
+========================== */
 
 .sidebar {
     width: 260px;
@@ -95,7 +96,7 @@ body {
 }
 
 .nav-menu .nav-link:hover {
-    background: rgba(255,255,255,.1);
+    background: rgba(255, 255, 255, .1);
     color: white;
     transform: translateX(4px);
 }
@@ -109,7 +110,7 @@ body {
 .sidebar-footer {
     margin-top: auto;
     padding: 15px 10px;
-    background: rgba(255,255,255,.08);
+    background: rgba(255, 255, 255, .08);
     border-radius: 12px;
     display: flex;
     gap: 10px;
@@ -135,7 +136,9 @@ body {
     font-size: 10px;
 }
 
-/* MAIN CONTENT */
+/* ==========================
+   MAIN CONTENT & NAVBAR
+========================== */
 
 .main-content {
     flex: 1;
@@ -155,6 +158,7 @@ body {
 .top-navbar h5 {
     font-weight: 700;
     color: var(--brown);
+    margin-bottom: 0;
 }
 
 .menu-toggle {
@@ -192,9 +196,29 @@ body {
     font-weight: 700;
 }
 
+/* JARAK KONTEN DARI NAVBAR */
+
 .page-content {
-    padding: 30px;
+    padding: 10px 30px 25px;
     animation: fadeIn .4s ease;
+}
+
+.page-content > :first-child {
+    margin-top: 0;
+}
+
+.page-content h1:first-child,
+.page-content h2:first-child,
+.page-content h3:first-child,
+.page-content h4:first-child,
+.page-content h5:first-child {
+    margin-top: 0;
+}
+
+.page-content .page-header,
+.page-content .page-title,
+.page-content .section-header {
+    margin-top: 0;
 }
 
 @keyframes fadeIn {
@@ -202,49 +226,20 @@ body {
         opacity: 0;
         transform: translateY(8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 768px) {
-    .sidebar {
-        position: fixed;
-        z-index: 1050;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
-    }
-
-    .sidebar.show {
-        transform: translateX(0);
-    }
-
-    .top-navbar {
-        padding: 15px;
-    }
-
-    .page-content {
-        padding: 20px 15px;
-    }
-}
-
-@media (min-width: 769px) {
-    .sidebar.collapsed {
-        display: none;
-    }
-}
 /* ==========================
    NOTES / WYSIWYG
 ========================== */
 
 .note-card {
     background: #ffffff;
-    transition: 0.2s ease;
+    transition: .2s ease;
 }
 
 .note-card:hover {
@@ -284,17 +279,18 @@ body {
 }
 
 /* WYSIWYG EDITOR */
+
 .tox {
     width: 100% !important;
 }
+
 .tox-tinymce {
     border-radius: 8px !important;
 }
 
-
-/* =====================================
+/* ==========================
    CATATAN - UMKM MANAGER
-===================================== */
+========================== */
 
 .notes-page {
     width: 100%;
@@ -348,7 +344,7 @@ body {
     border-radius: 14px;
     padding: 25px;
     margin-bottom: 35px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
 }
 
 .notes-card-header {
@@ -394,7 +390,7 @@ body {
 
 .notes-title-input:focus {
     border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
 }
 
 /* QUILL EDITOR */
@@ -455,7 +451,7 @@ body {
     padding: 11px 19px;
     font-size: 13px;
     font-weight: 600;
-    transition: 0.2s;
+    transition: .2s;
 }
 
 .btn-save-note:hover {
@@ -590,9 +586,32 @@ body {
     margin-bottom: 0;
 }
 
-/* RESPONSIVE */
+/* ==========================
+   RESPONSIVE
+========================== */
 
 @media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        z-index: 1050;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .top-navbar {
+        padding: 15px;
+    }
+
+    .page-content {
+        padding: 10px 15px 20px;
+    }
+
     .notes-form-card {
         padding: 18px;
     }
@@ -618,5 +637,11 @@ body {
 
     .saved-note-top {
         align-items: flex-start;
+    }
+}
+
+@media (min-width: 769px) {
+    .sidebar.collapsed {
+        display: none;
     }
 }

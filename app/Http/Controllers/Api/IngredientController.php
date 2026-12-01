@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Ingredient;
+use App\Models\IngredientCategory;
 use App\Models\Purchase;
 use Illuminate\Http\Request;
-
+use Illuminate\Validation\Rule;
 
 class IngredientController extends Controller
 {
-    // Memastikan akun UMKM sudah disetujui
-    private function ensureApprovedUmkm($user)
+    private function ensureApprovedUmkm($user): void
     {
         if (!$user || !$user->isUmkm()) {
             abort(403, 'Akses ditolak.');
@@ -22,8 +22,7 @@ class IngredientController extends Controller
         }
     }
 
-    // Mengambil bahan sesuai hak akses pengguna
-    private function findIngredientForUser($user, $ingredientId)
+    private function findIngredientForUser($user, $ingredientId): Ingredient
     {
         if ($user->isAdmin()) {
             return Ingredient::findOrFail($ingredientId);
@@ -35,7 +34,30 @@ class IngredientController extends Controller
             ->findOrFail($ingredientId);
     }
 
-    // Menampilkan daftar bahan
+    /**
+     * Mengambil kategori bawaan dan kategori tambahan milik UMKM.
+     */
+    private function getAllowedCategories($user): array
+    {
+        $businessType = $user->umkm?->business_type;
+
+        $defaultCategories = IngredientCategory::query()
+            ->whereNull('umkm_id')
+            ->where('business_type', $businessType)
+            ->pluck('name')
+            ->all();
+
+        $customCategories = IngredientCategory::query()
+            ->where('umkm_id', $user->umkm_id)
+            ->pluck('name')
+            ->all();
+
+        return array_values(array_unique(array_merge(
+            $defaultCategories,
+            $customCategories
+        )));
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -64,10 +86,9 @@ class IngredientController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $ingredients,
-        ], 200);
+        ]);
     }
 
-    // Menambahkan bahan
     public function store(Request $request)
     {
         $user = $request->user();
@@ -78,13 +99,22 @@ class IngredientController extends Controller
 
         $this->ensureApprovedUmkm($user);
 
+        $allowedCategories = $this->getAllowedCategories($user);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'nullable|string|max:100',
-            'stock' => 'nullable|numeric|min:0',
-            'unit' => 'required|string|max:50',
-            'min_stock' => 'nullable|numeric|min:0',
-            'last_price' => 'nullable|numeric|min:0',
+            'name' => ['required', 'string', 'max:255'],
+            'category' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::in($allowedCategories),
+            ],
+            'stock' => ['nullable', 'numeric', 'min:0'],
+            'unit' => ['required', 'string', 'max:50'],
+            'min_stock' => ['nullable', 'numeric', 'min:0'],
+            'last_price' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'category.in' => 'Kategori tidak tersedia untuk jenis usaha Anda.',
         ]);
 
         $ingredient = $user->umkm->ingredients()->create($validated);
@@ -96,7 +126,6 @@ class IngredientController extends Controller
         ], 201);
     }
 
-    // Menampilkan detail bahan
     public function show(Request $request, Ingredient $ingredient)
     {
         $user = $request->user();
@@ -108,18 +137,14 @@ class IngredientController extends Controller
             ], 401);
         }
 
-        $ingredient = $this->findIngredientForUser(
-            $user,
-            $ingredient->id
-        );
+        $ingredient = $this->findIngredientForUser($user, $ingredient->id);
 
         return response()->json([
             'status' => 'success',
             'data' => $ingredient,
-        ], 200);
+        ]);
     }
 
-    // Memperbarui bahan
     public function update(Request $request, Ingredient $ingredient)
     {
         $user = $request->user();
@@ -130,18 +155,29 @@ class IngredientController extends Controller
 
         $this->ensureApprovedUmkm($user);
 
-        $ingredient = $this->findIngredientForUser(
-            $user,
-            $ingredient->id
-        );
+        $ingredient = $this->findIngredientForUser($user, $ingredient->id);
+
+        $allowedCategories = $this->getAllowedCategories($user);
+
+        // Kategori lama boleh tetap dipertahankan saat bahan diedit.
+        if ($ingredient->category) {
+            $allowedCategories[] = $ingredient->category;
+        }
 
         $validated = $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'category' => 'nullable|string|max:100',
-            'stock' => 'nullable|numeric|min:0',
-            'unit' => 'sometimes|required|string|max:50',
-            'min_stock' => 'nullable|numeric|min:0',
-            'last_price' => 'nullable|numeric|min:0',
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'category' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::in(array_values(array_unique($allowedCategories))),
+            ],
+            'stock' => ['nullable', 'numeric', 'min:0'],
+            'unit' => ['sometimes', 'required', 'string', 'max:50'],
+            'min_stock' => ['nullable', 'numeric', 'min:0'],
+            'last_price' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'category.in' => 'Kategori tidak tersedia untuk jenis usaha Anda.',
         ]);
 
         $ingredient->update($validated);
@@ -150,44 +186,40 @@ class IngredientController extends Controller
             'status' => 'success',
             'message' => 'Data bahan berhasil diperbarui.',
             'data' => $ingredient->fresh(),
-        ], 200);
+        ]);
     }
 
-    // Menghapus bahan
-        public function destroy(Request $request, Ingredient $ingredient)
-        {
-            $user = $request->user();
+    public function destroy(Request $request, Ingredient $ingredient)
+    {
+        $user = $request->user();
 
-            if (!$user || !$user->isUmkm()) {
-                abort(403, 'Akses ditolak.');
-            }
+        if (!$user || !$user->isUmkm()) {
+            abort(403, 'Akses ditolak.');
+        }
 
-            $this->ensureApprovedUmkm($user);
+        $this->ensureApprovedUmkm($user);
 
-            $ingredient = $this->findIngredientForUser(
-                $user,
-                $ingredient->id
-            );
+        $ingredient = $this->findIngredientForUser($user, $ingredient->id);
 
-            $hasPurchases = Purchase::where('ingredient_id', $ingredient->id)
-                ->where('umkm_id', $user->umkm_id)
-                ->exists();
+        $hasPurchases = Purchase::where('ingredient_id', $ingredient->id)
+            ->where('umkm_id', $user->umkm_id)
+            ->exists();
 
-            if ($hasPurchases) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Bahan tidak dapat dihapus karena sudah digunakan dalam transaksi pembelian.',
-                ], 409);
-            }
-
-            $ingredient->delete();
-
+        if ($hasPurchases) {
             return response()->json([
-                'status' => 'success',
-                'message' => 'Bahan berhasil dihapus.',
-                ]);
-            }
-    // Statistik bahan untuk dashboard
+                'status' => 'error',
+                'message' => 'Bahan tidak dapat dihapus karena sudah digunakan dalam transaksi pembelian.',
+            ], 409);
+        }
+
+        $ingredient->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Bahan berhasil dihapus.',
+        ]);
+    }
+
     public function dashboard(Request $request)
     {
         $user = $request->user();
@@ -214,13 +246,10 @@ class IngredientController extends Controller
             'status' => 'success',
             'data' => [
                 'total_jenis_bahan' => $ingredients->count(),
-
                 'total_stok' => $ingredients->sum('stock'),
-
                 'stok_menipis' => $ingredients->filter(function ($item) {
                     return $item->stock <= $item->min_stock;
                 })->count(),
-
                 'total_nilai_persediaan' => $ingredients->sum(function ($item) {
                     return $item->stock * $item->last_price;
                 }),

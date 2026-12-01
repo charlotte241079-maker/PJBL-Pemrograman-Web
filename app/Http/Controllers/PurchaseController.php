@@ -28,82 +28,70 @@ class PurchaseController extends Controller
     }
 
     // Menampilkan daftar pembelian.
+
     public function index(Request $request)
     {
-        $user = $request->user();
+        $user = auth()->user();
 
-        abort_unless($user, 401, 'Silakan login.');
+        $suppliers = $user->isAdmin()
+            ? \App\Models\Supplier::query()->distinct()->orderBy('name')->get(['id', 'name'])
+            : $user->umkm->suppliers()->orderBy('name')->get();
 
-        $query = Purchase::with(['supplier', 'ingredient']);
+        $ingredients = $user->isUmkm()
+            ? $user->umkm->ingredients()->orderBy('name')->get()
+            : collect();
 
-        if ($user->isAdmin()) {
-            // Admin dapat memantau seluruh transaksi.
-            $suppliers = Supplier::all();
-            $ingredients = Ingredient::all();
+        $lowStockIngredients = $user->isUmkm()
+                ? $user->umkm->ingredients()
+                ->where('stock', '<=', 5)
+                ->orderBy('stock')
+                ->get()
+            : collect();
 
-            $lowStockIngredients = Ingredient::where(
-                'stock',
-                '<=',
-                5
-            )->get();
+        $purchasesQuery = \App\Models\Purchase::with([
+            'umkm',
+            'supplier',
+            'ingredient',
+        ]);
 
-        } elseif ($user->isUmkm()) {
-            $this->ensureApprovedUmkm($user);
-
-            // Batasi transaksi berdasarkan UMKM yang login.
-            $query->where('umkm_id', $user->umkm_id);
-
-            $suppliers = Supplier::where(
-                'umkm_id',
-                $user->umkm_id
-            )->get();
-
-            $ingredients = Ingredient::where(
-                'umkm_id',
-                $user->umkm_id
-            )->get();
-
-            $lowStockIngredients = Ingredient::where(
-                'umkm_id',
-                $user->umkm_id
-            )->where('stock', '<=', 5)->get();
-
-        } else {
-            abort(403, 'Akses ditolak.');
+        if ($user->isUmkm()) {
+            $purchasesQuery->where('umkm_id', $user->umkm_id);
         }
 
-        // Pencarian nama bahan, supplier, atau catatan.
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->where(function ($q) use ($search) {
-                $q->where('notes', 'like', "%{$search}%")
-                    ->orWhereHas('supplier', function ($sq) use ($search) {
-                        $sq->where('name', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('ingredient', function ($iq) use ($search) {
-                        $iq->where('name', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        // Filter supplier.
-        if ($request->filled('supplier_id')) {
-            $query->where('supplier_id', $request->supplier_id);
-        }
-
-        $purchases = $query
-            ->orderBy('purchase_date', 'desc')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('pembelian.index', compact(
-            'purchases',
-            'suppliers',
-            'ingredients',
-            'lowStockIngredients'
-        ));
+            $purchasesQuery->where(function ($query) use ($search) {
+            $query->where('notes', 'like', "%{$search}%")
+                ->orWhereHas('ingredient', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('supplier', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('umkm', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                });
+        });
     }
+
+    if ($request->filled('supplier_id')) {
+        $purchasesQuery->where('supplier_id', $request->supplier_id);
+    }
+
+    $purchases = $purchasesQuery
+        ->latest('purchase_date')
+        ->latest('id')
+        ->get();
+
+    return view('pembelian.index', compact(
+        'purchases',
+        'suppliers',
+        'ingredients',
+        'lowStockIngredients'
+    ));
+    }
+
 
     // Menambahkan transaksi pembelian.
     public function store(Request $request)
