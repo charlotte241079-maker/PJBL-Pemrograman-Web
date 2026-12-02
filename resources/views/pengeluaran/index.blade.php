@@ -128,7 +128,125 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                {{-- Breakdown Filter Dropdown --}}
+<div id="breakdown-filter-bar" class="mb-4 p-4 bg-white rounded-xl border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-col">
+            <label for="filter-breakdown-item" class="text-xs font-semibold text-stone-500 mb-1">Breakdown Item / Kategori</label>
+            <select id="filter-breakdown-item" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-stone-50 text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="">Semua Item / Kategori</option>
+            </select>
+        </div>
+        <div class="flex flex-col">
+            <label for="filter-breakdown-month" class="text-xs font-semibold text-stone-500 mb-1">Breakdown Bulan</label>
+            <select id="filter-breakdown-month" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-stone-50 text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="">Semua Bulan</option>
+            </select>
+        </div>
+        <div class="flex flex-col justify-end pt-5">
+            <button type="button" id="reset-breakdown-btn" class="text-xs font-medium px-3 py-2 rounded-lg border border-stone-300 text-stone-600 hover:bg-stone-100 transition">
+                Reset
+            </button>
+        </div>
+    </div>
+    <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 text-right">
+        <span class="block text-[11px] font-medium text-emerald-700">Subtotal Breakdown (<span id="breakdown-count">0</span> transaksi)</span>
+        <span id="breakdown-subtotal" class="text-base font-bold text-emerald-800">Rp 0</span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const table = document.querySelector('table');
+    if (!table) return;
+
+    const itemSelect = document.getElementById('filter-breakdown-item');
+    const monthSelect = document.getElementById('filter-breakdown-month');
+    const resetBtn = document.getElementById('reset-breakdown-btn');
+    const subtotalEl = document.getElementById('breakdown-subtotal');
+    const countEl = document.getElementById('breakdown-count');
+
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const items = new Set();
+    const months = new Set();
+
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length < 2) return;
+
+        // Ambil teks nama item/kategori (biasanya kolom ke-2 atau ke-3) & tanggal
+        const rowText = Array.from(cells).map(c => c.innerText.trim());
+        const dateCell = rowText.find(t => /\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}/.test(t)) || '';
+        const itemCell = cells[1]?.innerText.trim() || cells[0]?.innerText.trim() || '';
+
+        if (itemCell && !itemCell.toLowerCase().includes('belum ada')) {
+            items.add(itemCell.split('\n')[0].trim());
+        }
+        if (dateCell) {
+            const parts = dateCell.split(' ');
+            const monthLabel = parts.length >= 3 ? `${parts[1]} ${parts[2]}` : dateCell.slice(0, 7);
+            months.add(monthLabel);
+        }
+    });
+
+    items.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val.toLowerCase();
+        opt.textContent = val;
+        itemSelect.appendChild(opt);
+    });
+
+    months.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val.toLowerCase();
+        opt.textContent = val;
+        monthSelect.appendChild(opt);
+    });
+
+    function applyFilter() {
+        const selectedItem = itemSelect.value;
+        const selectedMonth = monthSelect.value;
+        let totalNominal = 0;
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length < 2) return;
+
+            const fullText = row.innerText.toLowerCase();
+            const matchItem = !selectedItem || fullText.includes(selectedItem);
+            const matchMonth = !selectedMonth || fullText.includes(selectedMonth);
+
+            if (matchItem && matchMonth) {
+                row.style.display = '';
+                visibleCount++;
+                // Cari nominal Rp di baris tersebut
+                const rpMatch = row.innerText.match(/Rp\s*([\d.,]+)/i);
+                if (rpMatch) {
+                    const num = parseInt(rpMatch[1].replace(/[^\d]/g, ''), 10) || 0;
+                    totalNominal += num;
+                }
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        countEl.textContent = visibleCount;
+        subtotalEl.textContent = 'Rp ' + totalNominal.toLocaleString('id-ID');
+    }
+
+    itemSelect.addEventListener('change', applyFilter);
+    monthSelect.addEventListener('change', applyFilter);
+    resetBtn.addEventListener('click', () => {
+        itemSelect.value = '';
+        monthSelect.value = '';
+        applyFilter();
+    });
+
+    applyFilter();
+});
+</script>
+<table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
                             <th>No</th>
