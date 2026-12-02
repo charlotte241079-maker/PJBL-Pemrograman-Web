@@ -224,25 +224,23 @@
 
         <div class="table-responsive purchase-table-wrapper">
             {{-- Breakdown Filter Dropdown --}}
-<div id="breakdown-filter-bar" class="mb-4 p-4 bg-white rounded-xl border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-3">
-        <div class="flex flex-col">
-            <label for="filter-breakdown-item" class="text-xs font-semibold text-stone-500 mb-1">Breakdown Item / Kategori</label>
-            <select id="filter-breakdown-item" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-stone-50 text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+<div id="breakdown-filter-bar" class="mb-4 p-4 bg-stone-50/70 rounded-xl border border-stone-200/80 flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-wrap items-end gap-3">
+        <div>
+            <label for="filter-breakdown-item" class="block text-xs font-semibold text-stone-500 mb-1">Breakdown Item / Kategori</label>
+            <select id="filter-breakdown-item" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                 <option value="">Semua Item / Kategori</option>
             </select>
         </div>
-        <div class="flex flex-col">
-            <label for="filter-breakdown-month" class="text-xs font-semibold text-stone-500 mb-1">Breakdown Bulan</label>
-            <select id="filter-breakdown-month" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-stone-50 text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        <div>
+            <label for="filter-breakdown-month" class="block text-xs font-semibold text-stone-500 mb-1">Breakdown Bulan</label>
+            <select id="filter-breakdown-month" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                 <option value="">Semua Bulan</option>
             </select>
         </div>
-        <div class="flex flex-col justify-end pt-5">
-            <button type="button" id="reset-breakdown-btn" class="text-xs font-medium px-3 py-2 rounded-lg border border-stone-300 text-stone-600 hover:bg-stone-100 transition">
-                Reset
-            </button>
-        </div>
+        <button type="button" id="reset-breakdown-btn" class="text-xs font-medium px-3 py-2 rounded-lg border border-stone-300 bg-white text-stone-600 hover:bg-stone-100 transition">
+            Reset
+        </button>
     </div>
     <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 text-right">
         <span class="block text-[11px] font-medium text-emerald-700">Subtotal Breakdown (<span id="breakdown-count">0</span> transaksi)</span>
@@ -252,7 +250,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const table = document.querySelector('table');
+    const bar = document.getElementById('breakdown-filter-bar');
+    const table = bar?.parentElement?.querySelector('table') || document.querySelector('table');
     if (!table) return;
 
     const itemSelect = document.getElementById('filter-breakdown-item');
@@ -261,44 +260,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const subtotalEl = document.getElementById('breakdown-subtotal');
     const countEl = document.getElementById('breakdown-count');
 
-    const rows = Array.from(table.querySelectorAll('tbody tr'));
-    const items = new Set();
-    const months = new Set();
+    function populateOptions() {
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        const items = new Set();
+        const months = new Set();
 
-    rows.forEach(row => {
-        const cells = row.querySelectorAll('td');
-        if (cells.length < 2) return;
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length < 3) return;
+            const texts = Array.from(cells).map(c => c.innerText.trim());
+            if (texts.join(' ').toLowerCase().includes('belum ada') || texts.join(' ').toLowerCase().includes('memuat')) return;
 
-        // Ambil teks nama item/kategori (biasanya kolom ke-2 atau ke-3) & tanggal
-        const rowText = Array.from(cells).map(c => c.innerText.trim());
-        const dateCell = rowText.find(t => /\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}/.test(t)) || '';
-        const itemCell = cells[1]?.innerText.trim() || cells[0]?.innerText.trim() || '';
+            // Ambil kategori (kolom ke-4 jika badge kategori ada) atau nama item/pengeluaran (kolom ke-3/ke-2)
+            const catOrItem = (cells[3] && !cells[3].innerText.includes('Rp') && !/\d/.test(cells[3].innerText))
+                ? cells[3].innerText.trim()
+                : (cells[2]?.innerText.split('\n')[0].trim() || cells[1]?.innerText.split('\n')[0].trim() || '');
+            if (catOrItem) items.add(catOrItem);
 
-        if (itemCell && !itemCell.toLowerCase().includes('belum ada')) {
-            items.add(itemCell.split('\n')[0].trim());
-        }
-        if (dateCell) {
-            const parts = dateCell.split(' ');
-            const monthLabel = parts.length >= 3 ? `${parts[1]} ${parts[2]}` : dateCell.slice(0, 7);
-            months.add(monthLabel);
-        }
-    });
+            const dateCell = texts.find(t => /\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}/.test(t)) || '';
+            if (dateCell) {
+                const parts = dateCell.split(/\s+/);
+                const monthLabel = parts.length >= 3 ? `${parts[1]} ${parts[2]}` : dateCell.slice(0, 7);
+                months.add(monthLabel);
+            }
+        });
 
-    items.forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val.toLowerCase();
-        opt.textContent = val;
-        itemSelect.appendChild(opt);
-    });
+        const curItem = itemSelect.value;
+        const curMonth = monthSelect.value;
 
-    months.forEach(val => {
-        const opt = document.createElement('option');
-        opt.value = val.toLowerCase();
-        opt.textContent = val;
-        monthSelect.appendChild(opt);
-    });
+        itemSelect.innerHTML = '<option value="">Semua Item / Kategori</option>';
+        items.forEach(val => {
+            const opt = document.createElement('option');
+            opt.value = val.toLowerCase();
+            opt.textContent = val;
+            itemSelect.appendChild(opt);
+        });
+        itemSelect.value = curItem;
+
+        monthSelect.innerHTML = '<option value="">Semua Bulan</option>';
+        months.forEach(val => {
+            const opt = document.createElement('option');
+            opt.value = val.toLowerCase();
+            opt.textContent = val;
+            monthSelect.appendChild(opt);
+        });
+        monthSelect.value = curMonth;
+    }
 
     function applyFilter() {
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
         const selectedItem = itemSelect.value;
         const selectedMonth = monthSelect.value;
         let totalNominal = 0;
@@ -306,20 +316,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         rows.forEach(row => {
             const cells = row.querySelectorAll('td');
-            if (cells.length < 2) return;
-
+            if (cells.length < 3) return;
             const fullText = row.innerText.toLowerCase();
+            if (fullText.includes('belum ada') || fullText.includes('memuat')) return;
+
             const matchItem = !selectedItem || fullText.includes(selectedItem);
             const matchMonth = !selectedMonth || fullText.includes(selectedMonth);
 
             if (matchItem && matchMonth) {
                 row.style.display = '';
                 visibleCount++;
-                // Cari nominal Rp di baris tersebut
                 const rpMatch = row.innerText.match(/Rp\s*([\d.,]+)/i);
                 if (rpMatch) {
-                    const num = parseInt(rpMatch[1].replace(/[^\d]/g, ''), 10) || 0;
-                    totalNominal += num;
+                    totalNominal += parseInt(rpMatch[1].replace(/[^\d]/g, ''), 10) || 0;
                 }
             } else {
                 row.style.display = 'none';
@@ -338,6 +347,16 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilter();
     });
 
+    const tbody = table.querySelector('tbody');
+    if (tbody) {
+        const obs = new MutationObserver(() => {
+            populateOptions();
+            applyFilter();
+        });
+        obs.observe(tbody, { childList: true });
+    }
+
+    populateOptions();
     applyFilter();
 });
 </script>
