@@ -115,6 +115,11 @@
                             <label class="purchase-label">Sumber / Supplier</label>
                             <select name="supplier_id" class="form-select purchase-input" required>
                                 <option value="">-- Pilih Supplier --</option>
+                                <option value="Toko Offline / Pasar">Toko Offline / Pasar</option>
+                                <option value="Agen / Distributor">Agen / Distributor</option>
+                                <option value="Online Shop / Marketplace">Online Shop / Marketplace</option>
+                                <option value="Supermarket / Grosir">Supermarket / Grosir</option>
+                                <option value="Produsen Langsung">Produsen Langsung</option>
                                 @foreach($suppliers as $sup)
                                     <option
                                         value="{{ $sup->id }}"
