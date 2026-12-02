@@ -224,34 +224,165 @@
 
         <div class="table-responsive purchase-table-wrapper">
             {{-- Breakdown Filter Dropdown --}}
-<div id="breakdown-filter-bar" class="mb-4 p-4 bg-stone-50/70 rounded-xl border border-stone-200/80 flex flex-wrap items-end justify-between gap-3">
-    <div class="flex flex-wrap items-end gap-3">
-        <div>
-            <label for="filter-breakdown-item" class="block text-xs font-semibold text-stone-500 mb-1">Breakdown Item / Kategori</label>
-            <select id="filter-breakdown-item" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+<style>
+    .umkm-breakdown-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        background: #faf7f2;
+        border: 1px solid #e6dfd5;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 6px rgba(45, 38, 30, 0.03);
+    }
+    .umkm-breakdown-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 14px;
+        flex: 1 1 auto;
+    }
+    .umkm-breakdown-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 200px;
+    }
+    .umkm-breakdown-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b6257;
+    }
+    .umkm-breakdown-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-color: #ffffff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2357534e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 15px;
+        border: 1px solid #d8d0c5;
+        border-radius: 10px;
+        padding: 9px 36px 9px 13px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #2f2a24;
+        cursor: pointer;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .umkm-breakdown-select:hover {
+        border-color: #8b9e8d;
+    }
+    .umkm-breakdown-select:focus {
+        outline: none;
+        border-color: #46634d;
+        box-shadow: 0 0 0 3px rgba(70, 99, 77, 0.14);
+    }
+    .umkm-breakdown-reset {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1px solid #d8d0c5;
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #5c5349;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .umkm-breakdown-reset:hover {
+        background: #f2ece3;
+        border-color: #c7bdb0;
+        color: #2f2a24;
+    }
+    .umkm-breakdown-summary {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #eef4ef;
+        border: 1px solid #cfe0d2;
+        border-radius: 12px;
+        padding: 10px 18px;
+        min-width: 230px;
+    }
+    .umkm-breakdown-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #46634d;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .umkm-breakdown-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .umkm-breakdown-sublabel {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #46634d;
+    }
+    .umkm-breakdown-total {
+        font-size: 17px;
+        font-weight: 800;
+        color: #253b2b;
+        letter-spacing: -0.01em;
+    }
+    @media (max-width: 768px) {
+        .umkm-breakdown-field, .umkm-breakdown-summary {
+            width: 100%;
+        }
+    }
+</style>
+
+<div id="breakdown-filter-bar" class="umkm-breakdown-toolbar">
+    <div class="umkm-breakdown-controls">
+        <div class="umkm-breakdown-field">
+            <label for="filter-breakdown-item" class="umkm-breakdown-label">Breakdown Item / Kategori</label>
+            <select id="filter-breakdown-item" class="umkm-breakdown-select">
                 <option value="">Semua Item / Kategori</option>
             </select>
         </div>
-        <div>
-            <label for="filter-breakdown-month" class="block text-xs font-semibold text-stone-500 mb-1">Breakdown Bulan</label>
-            <select id="filter-breakdown-month" class="text-sm border border-stone-300 rounded-lg px-3 py-1.5 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        <div class="umkm-breakdown-field">
+            <label for="filter-breakdown-month" class="umkm-breakdown-label">Breakdown Bulan</label>
+            <select id="filter-breakdown-month" class="umkm-breakdown-select">
                 <option value="">Semua Bulan</option>
             </select>
         </div>
-        <button type="button" id="reset-breakdown-btn" class="text-xs font-medium px-3 py-2 rounded-lg border border-stone-300 bg-white text-stone-600 hover:bg-stone-100 transition">
-            Reset
+        <button type="button" id="reset-breakdown-btn" class="umkm-breakdown-reset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reset</span>
         </button>
     </div>
-    <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 text-right">
-        <span class="block text-[11px] font-medium text-emerald-700">Subtotal Breakdown (<span id="breakdown-count">0</span> transaksi)</span>
-        <span id="breakdown-subtotal" class="text-base font-bold text-emerald-800">Rp 0</span>
+
+    <div class="umkm-breakdown-summary">
+        <div class="umkm-breakdown-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="umkm-breakdown-meta">
+            <span class="umkm-breakdown-sublabel">Subtotal (<span id="breakdown-count">0</span> transaksi)</span>
+            <span id="breakdown-subtotal" class="umkm-breakdown-total">Rp 0</span>
+        </div>
     </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const bar = document.getElementById('breakdown-filter-bar');
-    const table = bar?.parentElement?.querySelector('table') || document.querySelector('table');
+    // Cari tabel terdekat di dalam card yang sama
+    const container = bar.closest('.card, .history-card, section, div') || document;
+    const table = container.querySelector('table') || document.querySelector('table');
     if (!table) return;
 
     const itemSelect = document.getElementById('filter-breakdown-item');
@@ -260,28 +391,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const subtotalEl = document.getElementById('breakdown-subtotal');
     const countEl = document.getElementById('breakdown-count');
 
+    function getDataRows() {
+        return Array.from(table.querySelectorAll('tbody tr')).filter(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length < 3) return false;
+            const txt = row.innerText.toLowerCase();
+            return !txt.includes('belum ada') && !txt.includes('memuat') && !txt.includes('tidak ditemukan');
+        });
+    }
+
     function populateOptions() {
-        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        const rows = getDataRows();
         const items = new Set();
         const months = new Set();
 
         rows.forEach(row => {
-            const cells = row.querySelectorAll('td');
-            if (cells.length < 3) return;
-            const texts = Array.from(cells).map(c => c.innerText.trim());
-            if (texts.join(' ').toLowerCase().includes('belum ada') || texts.join(' ').toLowerCase().includes('memuat')) return;
+            const cells = Array.from(row.querySelectorAll('td'));
+            const texts = cells.map(c => c.innerText.trim());
 
-            // Ambil kategori (kolom ke-4 jika badge kategori ada) atau nama item/pengeluaran (kolom ke-3/ke-2)
-            const catOrItem = (cells[3] && !cells[3].innerText.includes('Rp') && !/\d/.test(cells[3].innerText))
-                ? cells[3].innerText.trim()
-                : (cells[2]?.innerText.split('\n')[0].trim() || cells[1]?.innerText.split('\n')[0].trim() || '');
-            if (catOrItem) items.add(catOrItem);
+            // Deteksi kolom Kategori (pada Pengeluaran) atau kolom Item (pada Pembelian)
+            const catCell = cells.find((c, idx) => idx >= 2 && idx <= 4 && !c.innerText.includes('Rp') && !/\d{4}/.test(c.innerText) && c.innerText.trim().length > 0 && c.innerText.trim().length < 35);
+            const labelVal = catCell ? catCell.innerText.split('\n')[0].trim() : (cells[1]?.innerText.split('\n')[0].trim() || '');
+            if (labelVal) items.add(labelVal);
 
-            const dateCell = texts.find(t => /\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}/.test(t)) || '';
+            // Deteksi tanggal (misal "25 November 2026" atau "23 Nov 2026")
+            const dateCell = texts.find(t => /\d{1,2}\s+[A-Za-z]{3,10}\s+\d{4}/.test(t)) || '';
             if (dateCell) {
-                const parts = dateCell.split(/\s+/);
-                const monthLabel = parts.length >= 3 ? `${parts[1]} ${parts[2]}` : dateCell.slice(0, 7);
-                months.add(monthLabel);
+                const match = dateCell.match(/\d{1,2}\s+([A-Za-z]{3,10})\s+(\d{4})/);
+                if (match) months.add(`${match[1]} ${match[2]}`);
             }
         });
 
@@ -295,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
             opt.textContent = val;
             itemSelect.appendChild(opt);
         });
-        itemSelect.value = curItem;
+        if (curItem) itemSelect.value = curItem;
 
         monthSelect.innerHTML = '<option value="">Semua Bulan</option>';
         months.forEach(val => {
@@ -304,31 +441,27 @@ document.addEventListener('DOMContentLoaded', () => {
             opt.textContent = val;
             monthSelect.appendChild(opt);
         });
-        monthSelect.value = curMonth;
+        if (curMonth) monthSelect.value = curMonth;
     }
 
     function applyFilter() {
-        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        const rows = getDataRows();
         const selectedItem = itemSelect.value;
         const selectedMonth = monthSelect.value;
         let totalNominal = 0;
         let visibleCount = 0;
 
         rows.forEach(row => {
-            const cells = row.querySelectorAll('td');
-            if (cells.length < 3) return;
             const fullText = row.innerText.toLowerCase();
-            if (fullText.includes('belum ada') || fullText.includes('memuat')) return;
-
             const matchItem = !selectedItem || fullText.includes(selectedItem);
             const matchMonth = !selectedMonth || fullText.includes(selectedMonth);
 
             if (matchItem && matchMonth) {
                 row.style.display = '';
                 visibleCount++;
-                const rpMatch = row.innerText.match(/Rp\s*([\d.,]+)/i);
+                const rpMatch = row.innerText.match(/Rp\s*([\d.]+)/i);
                 if (rpMatch) {
-                    totalNominal += parseInt(rpMatch[1].replace(/[^\d]/g, ''), 10) || 0;
+                    totalNominal += parseInt(rpMatch[1].replace(/\./g, ''), 10) || 0;
                 }
             } else {
                 row.style.display = 'none';
@@ -353,11 +486,14 @@ document.addEventListener('DOMContentLoaded', () => {
             populateOptions();
             applyFilter();
         });
-        obs.observe(tbody, { childList: true });
+        obs.observe(tbody, { childList: true, subtree: true });
     }
 
+    // Jalankan awal + polling ringan 1.5 detik pertama untuk halaman yang render via AJAX
     populateOptions();
     applyFilter();
+    setTimeout(() => { populateOptions(); applyFilter(); }, 500);
+    setTimeout(() => { populateOptions(); applyFilter(); }, 1500);
 });
 </script>
 <table id="purchaseTable" class="table purchase-table align-middle mb-0">
