@@ -70,5 +70,42 @@
     @stack('scripts')
     @yield('scripts')
 
+
+
+
+@if(app()->getLocale() === 'en')
+<div id="google_translate_element" style="display:none;"></div>
+<style>
+    .goog-te-banner-frame.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+    body { top: 0px !important; }
+</style>
+<script>
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'id',
+            includedLanguages: 'en',
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.cookie = "googtrans=/id/en; path=/";
+        const triggerEn = setInterval(() => {
+            const combo = document.querySelector('.goog-te-combo');
+            if (combo) {
+                combo.value = 'en';
+                combo.dispatchEvent(new Event('change'));
+                clearInterval(triggerEn);
+            }
+        }, 200);
+        setTimeout(() => clearInterval(triggerEn), 8000);
+    });
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+@else
+<script>
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+</script>
+@endif
 </body>
 </html>

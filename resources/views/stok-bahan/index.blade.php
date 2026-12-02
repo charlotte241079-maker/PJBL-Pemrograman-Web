@@ -288,8 +288,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Stok</label>
-                            <input type="number" name="stock" class="form-control"
-                                min="0" step="0.01" value="0">
+                            <input type="number" name="stock" class="form-control" min="0" max="10000" step="0.01" value="0">
                         </div>
 
                         <div class="col-md-6 mb-3">
@@ -303,14 +302,12 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Stok Minimum</label>
-                            <input type="number" name="min_stock" class="form-control"
-                                min="0" step="0.01" value="0">
+                            <input type="number" name="min_stock" class="form-control" min="0" max="10000" step="0.01" value="0">
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Harga Terakhir</label>
-                            <input type="number" name="last_price" class="form-control"
-                                min="0" step="0.01" value="0">
+                            <input type="number" name="last_price" class="form-control" min="1" step="0.01" value="1000" required>
                         </div>
                     </div>
 

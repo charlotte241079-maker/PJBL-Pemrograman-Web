@@ -15,6 +15,24 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+        <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <form method="POST" action="{{ route('reports.import.excel') }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+                @csrf
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">Import Data Transaksi dari Excel / CSV (Anti-Duplikat)</label>
+                    <input type="file" name="file" accept=".xlsx,.xls,.csv" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-upload me-1"></i> Import Excel</button>
+                </div>
+                <div class="col-md-3 text-md-end">
+                    <small class="text-muted">Kolom: judul, kategori, nominal, tanggal, keterangan</small>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Form Search, Filter Rentang Tanggal & Kategori -->
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body">

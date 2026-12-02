@@ -11,11 +11,11 @@
     // Sapaan berdasarkan role pengguna
     $greetingName = $isAdmin
         ? 'Admin'
-        : ($user->umkm->name ?? $userName);
+        : ($user->umkm ? "{$userName} ({$user->umkm->name})" : $userName);
 
     $roleLabel = $isAdmin
-        ? 'Administrator'
-        : 'Pelaku UMKM';
+        ? __('Administrator')
+        : __('Pelaku UMKM');
 
     $roleClass = $isAdmin
         ? 'role-admin'
@@ -38,13 +38,13 @@
 
         <div class="navbar-greeting">
             <h5 class="mb-0">
-                Selamat Datang, {{ $greetingName }}!
+                {{ __('Selamat Datang') }}, {{ $greetingName }}!
             </h5>
 
             <small>
                 {{ $isAdmin
-                    ? 'Pantau dan kelola seluruh aktivitas UMKMHub.'
-                    : 'Kelola usaha dan kembangkan bisnismu.' }}
+                    ? __('Pantau dan kelola seluruh aktivitas UMKMHub.')
+                    : __('Kelola usaha dan kembangkan bisnismu.') }}
             </small>
         </div>
 
@@ -60,6 +60,11 @@
             <span id="currentDate"></span>
         </div>
 
+
+                <div class="btn-group btn-group-sm" role="group">
+            <a href="{{ route('lang.switch', 'id') }}" class="btn {{ app()->getLocale() === 'id' ? 'btn-dark' : 'btn-outline-secondary' }}">ID</a>
+            <a href="{{ route('lang.switch', 'en') }}" class="btn {{ app()->getLocale() === 'en' ? 'btn-dark' : 'btn-outline-secondary' }}">EN</a>
+        </div>
 
         {{-- PROFIL PENGGUNA --}}
         <div class="dropdown">
@@ -115,6 +120,34 @@
                 </li>
 
 
+                                @if (!$isAdmin)
+                    <li><hr class="dropdown-divider"></li>
+                    <li class="px-3 py-1"><small class="text-muted fw-bold">DAFTAR USAHA UMKM</small></li>
+                    @php
+                        $allUmkms = $user->umkms->isNotEmpty() ? $user->umkms : ($user->umkm ? collect([$user->umkm]) : collect());
+                    @endphp
+                    @foreach($allUmkms as $uItem)
+                        <li>
+                            <form action="{{ route('umkm.switch', $uItem->id) }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="dropdown-item d-flex justify-content-between align-items-center small">
+                                    <span>{{ $uItem->name }}</span>
+                                    @if($user->umkm_id === $uItem->id)
+                                        <span class="badge bg-success">Aktif</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ $uItem->status }}</span>
+                                    @endif
+                                </button>
+                            </form>
+                        </li>
+                    @endforeach
+                    <li>
+                        <a href="{{ route('umkm.create') }}" class="dropdown-item small text-primary fw-semibold">
+                            <i class="bi bi-plus-circle me-1"></i> {{ __('Tambah Usaha Baru') }}
+                        </a>
+                    </li>
+                @endif
+
                 {{-- LOGOUT --}}
                 <li>
                     <form
@@ -129,7 +162,7 @@
                             class="dropdown-item logout-item"
                         >
                             <i class="bi bi-box-arrow-right"></i>
-                            <span>Keluar dari Akun</span>
+                            <span>{{ __('Keluar dari Akun') }}</span>
                         </button>
                     </form>
                 </li>

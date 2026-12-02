@@ -1,113 +1,79 @@
-
 @extends('layouts.app')
 
 @section('title', 'Dashboard - UMKMHub')
 @section('page-heading', 'Dashboard')
 
 @section('content')
-
 <div class="container-fluid py-4">
 
-    <!-- HEADER -->
     <div class="mb-4">
-        <h2 class="fw-bold mb-1">Dashboard</h2>
+        <h2 class="fw-bold mb-1">{{ __('Dashboard') }}</h2>
         <p class="text-muted mb-0">
-            Selamat datang di UMKMHub! Pantau perkembangan usaha Anda.
+            {{ __('Selamat Datang') }}, {{ auth()->user()->name }}{{ auth()->user()->umkm ? ' (' . auth()->user()->umkm->name . ')' : '' }}! {{ __('Kelola usaha dan kembangkan bisnismu.') }}
         </p>
     </div>
 
-    <!-- STATISTIK -->
     <div class="row g-4 mb-4">
-
         <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm h-100 dashboard-card">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Total Stok Bahan</p>
-                            <h2 class="fw-bold mb-2" id="totalStok">0</h2>
-                            <small class="text-muted">Jumlah seluruh stok</small>
-                        </div>
-                        <div class="dashboard-icon bg-primary-subtle text-primary">
-                            <i class="bi bi-box-seam"></i>
-                        </div>
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Stok Bahan</p>
+                        <h2 class="fw-bold mb-2" id="totalStok">0</h2>
+                        <small class="text-muted">Jumlah seluruh stok</small>
                     </div>
+                    <div class="dashboard-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div>
                 </div>
             </div>
         </div>
-
         <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm h-100 dashboard-card">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Total Pembelian</p>
-                            <h2 class="fw-bold mb-2" id="totalPembelian">0</h2>
-                            <small class="text-muted">Jumlah transaksi</small>
-                        </div>
-                        <div class="dashboard-icon bg-success-subtle text-success">
-                            <i class="bi bi-cart-check"></i>
-                        </div>
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Pemasukan</p>
+                        <h2 class="fw-bold mb-2" id="totalPembelian">0</h2>
+                        <small class="text-muted">Jumlah transaksi</small>
                     </div>
+                    <div class="dashboard-icon bg-success-subtle text-success"><i class="bi bi-cart-check"></i></div>
                 </div>
             </div>
         </div>
-
         <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm h-100 dashboard-card">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Total Pengeluaran</p>
-                            <h2 class="fw-bold mb-2" id="totalPengeluaran">Rp0</h2>
-                            <small class="text-muted">Seluruh transaksi</small>
-                        </div>
-                        <div class="dashboard-icon bg-danger-subtle text-danger">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Pengeluaran</p>
+                        <h2 class="fw-bold mb-2" id="totalPengeluaran">Rp0</h2>
+                        <small class="text-muted">Seluruh transaksi</small>
                     </div>
+                    <div class="dashboard-icon bg-danger-subtle text-danger"><i class="bi bi-wallet2"></i></div>
                 </div>
             </div>
         </div>
-
         <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm h-100 dashboard-card">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="text-muted mb-2">Jenis Bahan</p>
-                            <h2 class="fw-bold mb-2" id="jenisBahan">0</h2>
-                            <small class="text-muted">Bahan terdaftar</small>
-                        </div>
-                        <div class="dashboard-icon bg-warning-subtle text-warning">
-                            <i class="bi bi-tags"></i>
-                        </div>
+                <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Jenis Bahan</p>
+                        <h2 class="fw-bold mb-2" id="jenisBahan">0</h2>
+                        <small class="text-muted">Bahan terdaftar</small>
                     </div>
+                    <div class="dashboard-icon bg-warning-subtle text-warning"><i class="bi bi-tags"></i></div>
                 </div>
             </div>
         </div>
-
     </div>
 
-    <!-- INFORMASI TAMBAHAN -->
     <div class="row g-4">
-
         <div class="col-12 col-xl-8">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
-                            <h5 class="fw-bold mb-1">Pengeluaran Terbaru</h5>
-                            <small class="text-muted">
-                                Riwayat transaksi pengeluaran usaha
-                            </small>
+                            <h5 class="fw-bold mb-1">{{ __('Pemasukan Terbaru') }}</h5>
+                            <small class="text-muted">Riwayat transaksi pemasukan terbaru yang dapat langsung diperbarui</small>
                         </div>
-
-                        <a href="{{ url('/pengeluaran') }}"
-                           class="btn btn-outline-primary btn-sm">
-                            Lihat Semua
-                        </a>
+                        <a href="{{ url('/pembelian') }}" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
                     </div>
 
                     <div class="table-responsive">
@@ -115,21 +81,17 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>Tanggal</th>
-                                    <th>Pengeluaran</th>
-                                    <th>Kategori</th>
+                                    <th>Keterangan / Item</th>
                                     <th>Jumlah</th>
+                                    <th>Total Nominal</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="aktivitasTable">
-                                <tr>
-                                    <td colspan="4" class="text-center text-muted py-4">
-                                        Memuat aktivitas...
-                                    </td>
-                                </tr>
+                            <tbody id="pemasukanTable">
+                                <tr><td colspan="5" class="text-center text-muted py-4">Memuat data pemasukan terbaru...</td></tr>
                             </tbody>
                         </table>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -137,232 +99,189 @@
         <div class="col-12 col-xl-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-
                     <h5 class="fw-bold mb-1">Informasi Stok</h5>
                     <small class="text-muted">Kondisi persediaan bahan</small>
-
                     <div class="mt-4">
-
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Stok Aman</span>
-                            <strong id="stokAman">0</strong>
+                            <span>Stok Aman</span><strong id="stokAman">0</strong>
                         </div>
-
                         <div class="progress mb-4" style="height: 10px;">
-                            <div class="progress-bar bg-success"
-                                 id="progressAman" style="width: 0%">
-                            </div>
+                            <div class="progress-bar bg-success" id="progressAman" style="width: 0%"></div>
                         </div>
-
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Stok Menipis</span>
-                            <strong id="stokMenipis">0</strong>
+                            <span>Stok Menipis</span><strong id="stokMenipis">0</strong>
                         </div>
-
                         <div class="progress" style="height: 10px;">
-                            <div class="progress-bar bg-warning"
-                                 id="progressMenipis" style="width: 0%">
-                            </div>
+                            <div class="progress-bar bg-warning" id="progressMenipis" style="width: 0%"></div>
                         </div>
-
                     </div>
-
-                    <a href="{{ url('/stok-bahan') }}"
-                       class="btn btn-outline-primary w-100 mt-4">
-                        Kelola Stok Bahan
-                    </a>
-
+                    <a href="{{ url('/stok-bahan') }}" class="btn btn-outline-primary w-100 mt-4">Kelola Stok Bahan</a>
                 </div>
             </div>
         </div>
-
     </div>
 
-    <div class="text-muted small mt-3" id="dashboardStatus">
-        Memuat data dashboard...
-    </div>
+    <div class="text-muted small mt-3" id="dashboardStatus">Memuat data dashboard...</div>
+</div>
 
+<div class="modal fade" id="modalEditPemasukan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Update Pemasukan Terbaru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formEditPemasukan">
+                <div class="modal-body">
+                    <input type="hidden" id="editPurchaseId">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" id="editPurchaseDate" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah / Kuantitas</label>
+                        <input type="number" id="editPurchaseQty" class="form-control" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Harga Satuan (Rp)</label>
+                        <input type="number" id="editPurchasePrice" class="form-control" min="1" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Catatan / Keterangan</label>
+                        <input type="text" id="editPurchaseNotes" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <style>
-    .dashboard-card {
-        min-height: 155px;
-        border-radius: 12px;
-        transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .dashboard-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 20px rgba(0,0,0,.08) !important;
-    }
-
-    .dashboard-icon {
-        width: 58px;
-        height: 58px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 27px;
-        flex-shrink: 0;
-    }
-
-    #totalPengeluaran {
-        font-size: clamp(1.35rem, 2.5vw, 2rem);
-    }
+    .dashboard-card { min-height: 155px; border-radius: 12px; transition: transform .2s ease, box-shadow .2s ease; }
+    .dashboard-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08) !important; }
+    .dashboard-icon { width: 58px; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 27px; flex-shrink: 0; }
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', loadDashboard);
+let cachedPurchases = [];
+document.addEventListener('DOMContentLoaded', () => {
+    loadDashboard();
+    document.getElementById('formEditPemasukan').addEventListener('submit', submitEditPemasukan);
+});
 
-function formatRupiah(value) {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0
-    }).format(Number(value) || 0);
+function formatRupiah(v) {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(v) || 0);
 }
-
-function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[char]);
+function escapeHTML(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
 }
-
-function formatTanggal(value) {
-    if (!value) return '-';
-
-    const date = new Date(String(value).substring(0, 10) + 'T00:00:00');
-
-    if (isNaN(date.getTime())) return '-';
-
-    return date.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
+function formatTanggal(v) {
+    if (!v) return '-';
+    const d = new Date(String(v).substring(0, 10) + 'T00:00:00');
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+async function fetchAPI(url, options = {}) {
+    const token = document.querySelector('meta[name=csrf-token]')?.content || '';
+    const res = await fetch(url, {
+        ...options,
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, ...(options.headers || {}) }
     });
-}
-
-async function fetchAPI(url) {
-    const response = await fetch(url, {
-        headers: { 'Accept': 'application/json' }
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error('Gagal mengambil data: ' + url);
-    }
-
-    return result;
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Gagal memproses permintaan');
+    return data;
 }
 
 async function loadDashboard() {
     const status = document.getElementById('dashboardStatus');
-
     try {
-        const [ingredientResult, purchaseResult, expenseResult] =
-            await Promise.all([
-                fetchAPI('/api/v1/ingredients'),
-                fetchAPI('/api/v1/purchases'),
-                fetchAPI('/api/v1/expenses')
-            ]);
+        const [ingRes, purRes, expRes] = await Promise.all([
+            fetchAPI('/api/v1/ingredients'),
+            fetchAPI('/api/v1/purchases'),
+            fetchAPI('/api/v1/expenses')
+        ]);
+        const ingredients = ingRes.data || [];
+        cachedPurchases = purRes.data || [];
+        const expenses = expRes.data || [];
 
-        const ingredients = ingredientResult.data || [];
-        const purchases = purchaseResult.data || [];
-        const expenses = expenseResult.data || [];
+        document.getElementById('totalStok').textContent = ingredients.reduce((t, i) => t + Number(i.stock || 0), 0).toLocaleString('id-ID');
+        document.getElementById('totalPembelian').textContent = cachedPurchases.length;
+        document.getElementById('totalPengeluaran').textContent = formatRupiah(expenses.reduce((t, i) => t + Number(i.amount || 0), 0));
+        document.getElementById('jenisBahan').textContent = ingredients.length;
 
-        // TOTAL STOK
-        const totalStok = ingredients.reduce(
-            (total, item) => total + Number(item.stock || 0), 0
-        );
-
-        document.getElementById('totalStok').textContent =
-            totalStok.toLocaleString('id-ID');
-
-        // TOTAL PEMBELIAN
-        document.getElementById('totalPembelian').textContent =
-            purchases.length;
-
-        // TOTAL PENGELUARAN
-        const totalPengeluaran = expenses.reduce(
-            (total, item) => total + Number(item.amount || 0), 0
-        );
-
-        document.getElementById('totalPengeluaran').textContent =
-            formatRupiah(totalPengeluaran);
-
-        // JENIS BAHAN
-        document.getElementById('jenisBahan').textContent =
-            ingredients.length;
-
-        // KONDISI STOK
-        const stokMenipis = ingredients.filter(item =>
-            Number(item.stock || 0) <= Number(item.min_stock || 0)
-        ).length;
-
+        const stokMenipis = ingredients.filter(i => Number(i.stock || 0) <= Number(i.min_stock || 0)).length;
         const stokAman = ingredients.length - stokMenipis;
-        const totalBahan = ingredients.length;
-
         document.getElementById('stokAman').textContent = stokAman;
         document.getElementById('stokMenipis').textContent = stokMenipis;
+        document.getElementById('progressAman').style.width = (ingredients.length ? stokAman / ingredients.length * 100 : 0) + '%';
+        document.getElementById('progressMenipis').style.width = (ingredients.length ? stokMenipis / ingredients.length * 100 : 0) + '%';
 
-        document.getElementById('progressAman').style.width =
-            (totalBahan ? stokAman / totalBahan * 100 : 0) + '%';
-
-        document.getElementById('progressMenipis').style.width =
-            (totalBahan ? stokMenipis / totalBahan * 100 : 0) + '%';
-
-        // AKTIVITAS
-        renderAktivitas(expenses);
-
+        renderPemasukanTerbaru(cachedPurchases);
         status.textContent = 'Data dashboard berhasil diperbarui.';
-
-    } catch (error) {
-        console.error('Dashboard error:', error);
-        status.textContent =
-            'Gagal memuat sebagian data dashboard. Periksa API.';
+    } catch (e) {
+        status.textContent = 'Gagal memuat sebagian data dashboard.';
     }
 }
 
-function renderAktivitas(expenses) {
-    const table = document.getElementById('aktivitasTable');
-
-    const terbaru = [...expenses]
-        .sort((a, b) =>
-            new Date(b.expense_date) - new Date(a.expense_date)
-        )
-        .slice(0, 5);
-
-    if (terbaru.length === 0) {
-        table.innerHTML = `
-            <tr>
-                <td colspan="4" class="text-center text-muted py-4">
-                    Belum ada aktivitas pengeluaran.
-                </td>
-            </tr>`;
+function renderPemasukanTerbaru(purchases) {
+    const tbody = document.getElementById('pemasukanTable');
+    const terbaru = [...purchases].sort((a, b) => new Date(b.purchase_date) - new Date(a.purchase_date)).slice(0, 5);
+    if (!terbaru.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Belum ada data pemasukan terbaru.</td></tr>';
         return;
     }
-
-    table.innerHTML = terbaru.map(item => `
+    tbody.innerHTML = terbaru.map(p => `
         <tr>
-            <td>${formatTanggal(item.expense_date)}</td>
-            <td class="fw-semibold">${escapeHTML(item.title)}</td>
+            <td>${formatTanggal(p.purchase_date)}</td>
+            <td class="fw-semibold">${escapeHTML(p.ingredient?.name || p.notes || 'Transaksi Pemasukan')}</td>
+            <td>${Number(p.quantity || 0)} ${escapeHTML(p.ingredient?.unit || '')}</td>
+            <td class="text-success fw-semibold">+ ${formatRupiah(p.total_price)}</td>
             <td>
-                <span class="badge bg-light text-dark">
-                    ${escapeHTML(item.category)}
-                </span>
-            </td>
-            <td class="text-danger fw-semibold">
-                ${formatRupiah(item.amount)}
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="openEditPemasukan(${p.id})">
+                    <i class="bi bi-pencil-square"></i> Edit
+                </button>
             </td>
         </tr>
     `).join('');
 }
-</script>
 
+function openEditPemasukan(id) {
+    const item = cachedPurchases.find(p => p.id === id);
+    if (!item) return;
+    document.getElementById('editPurchaseId').value = item.id;
+    document.getElementById('editPurchaseDate').value = String(item.purchase_date || '').substring(0, 10);
+    document.getElementById('editPurchaseQty').value = item.quantity;
+    document.getElementById('editPurchasePrice').value = item.unit_price || (item.total_price / (item.quantity || 1));
+    document.getElementById('editPurchaseNotes').value = item.notes || '';
+    new bootstrap.Modal(document.getElementById('modalEditPemasukan')).show();
+}
+
+async function submitEditPemasukan(e) {
+    e.preventDefault();
+    const id = document.getElementById('editPurchaseId').value;
+    const qty = Number(document.getElementById('editPurchaseQty').value);
+    const price = Number(document.getElementById('editPurchasePrice').value);
+    if (price <= 0 || qty <= 0) return alert('Harga dan jumlah harus lebih dari 0.');
+
+    try {
+        await fetchAPI(`/api/v1/purchases/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                purchase_date: document.getElementById('editPurchaseDate').value,
+                quantity: qty,
+                unit_price: price,
+                total_price: qty * price,
+                notes: document.getElementById('editPurchaseNotes').value
+            })
+        });
+        bootstrap.Modal.getInstance(document.getElementById('modalEditPemasukan')).hide();
+        loadDashboard();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+</script>
 @endsection

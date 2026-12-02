@@ -153,4 +153,35 @@ class AuthController extends Controller
 
         return redirect()->route('login');
     }
+
+    public function showAdminLogin()
+    {
+        if (Auth::check() && Auth::user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        return view('admin.login');
+    }
+
+    public function adminLogin(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withErrors(['email' => 'Kredensial Admin tidak valid.'])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        if (!Auth::user()->isAdmin()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return back()->withErrors(['email' => 'Akun ini bukan akun Administrator.']);
+        }
+
+        return redirect()->route('admin.dashboard');
+    }
 }

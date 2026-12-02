@@ -109,10 +109,10 @@ class IngredientController extends Controller
                 'max:100',
                 Rule::in($allowedCategories),
             ],
-            'stock' => ['nullable', 'numeric', 'min:0'],
+            'stock' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'unit' => ['required', 'string', 'max:50'],
-            'min_stock' => ['nullable', 'numeric', 'min:0'],
-            'last_price' => ['nullable', 'numeric', 'min:0'],
+            'min_stock' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'last_price' => ['required', 'numeric', 'gt:0'],
         ], [
             'category.in' => 'Kategori tidak tersedia untuk jenis usaha Anda.',
         ]);
@@ -172,10 +172,10 @@ class IngredientController extends Controller
                 'max:100',
                 Rule::in(array_values(array_unique($allowedCategories))),
             ],
-            'stock' => ['nullable', 'numeric', 'min:0'],
+            'stock' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'unit' => ['sometimes', 'required', 'string', 'max:50'],
-            'min_stock' => ['nullable', 'numeric', 'min:0'],
-            'last_price' => ['nullable', 'numeric', 'min:0'],
+            'min_stock' => ['nullable', 'numeric', 'min:0', 'max:10000'],
+            'last_price' => ['required', 'numeric', 'gt:0'],
         ], [
             'category.in' => 'Kategori tidak tersedia untuk jenis usaha Anda.',
         ]);

@@ -35,6 +35,11 @@ class User extends Authenticatable
         return $this->belongsTo(Umkm::class);
     }
 
+    public function umkms()
+    {
+        return $this->belongsToMany(Umkm::class, 'umkm_user')->withTimestamps();
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

@@ -116,11 +116,7 @@
                     <span>Rekap Laporan</span>
                 </a>
 
-                <a href="{{ url('/import-export') }}"
-                class="nav-link {{ request()->is('import-export*') ? 'active' : '' }}">
-                    <i class="bi bi-arrow-left-right"></i>
-                    <span>Import / Export</span>
-                </a>
+                
 
                 <a href="{{ route('notes.index') }}"
                 class="nav-link {{ request()->routeIs('notes.*') ? 'active' : '' }}">

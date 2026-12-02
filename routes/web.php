@@ -207,3 +207,21 @@ Route::middleware(['auth', 'role:umkm'])->group(function () {
 Route::middleware(['auth', 'role:umkm'])->get('/dashboard', function () {
     return view('dashboard.index');
 })->name('dashboard');
+
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['id', 'en'])) {
+        session(['locale' => $locale]);
+    }
+    return back();
+})->name('lang.switch');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/admin/login', [\App\Http\Controllers\AuthController::class, 'showAdminLogin'])->name('admin.login');
+    Route::post('/admin/login', [\App\Http\Controllers\AuthController::class, 'adminLogin'])->name('admin.login.post');
+});
+
+Route::middleware(['auth', 'role:umkm'])->group(function () {
+    Route::get('/umkm/create', [\App\Http\Controllers\UmkmAccountController::class, 'create'])->name('umkm.create');
+    Route::post('/umkm/store', [\App\Http\Controllers\UmkmAccountController::class, 'store'])->name('umkm.store');
+    Route::post('/umkm/switch/{umkm}', [\App\Http\Controllers\UmkmAccountController::class, 'switchUmkm'])->name('umkm.switch');
+});
