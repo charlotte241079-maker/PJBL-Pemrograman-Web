@@ -62,9 +62,9 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <p class="text-muted small mb-2">Total Pembelian (Pemasukan)</p>
-                    <div class="fw-bold analysis-metric-value mb-2" id="analisisTotalPembelian">Rp0</div>
-                    <small class="text-muted d-block" id="analisisJumlahPembelian">0 transaksi pembelian</small>
+                    <p class="text-muted small mb-2">Total Pemasukan</p>
+                    <div class="fw-bold analysis-metric-value mb-2" id="analisisTotalPemasukan">Rp0</div>
+                    <small class="text-muted d-block" id="analisisJumlahPemasukan">0 transaksi pemasukan</small>
                 </div>
             </div>
         </div>
@@ -72,9 +72,9 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <p class="text-muted small mb-2">Total Pengeluaran (Periode)</p>
-                    <div class="fw-bold analysis-metric-value mb-2" id="analisisTotalPengeluaran">Rp0</div>
-                    <small class="text-muted d-block" id="analisisJumlahTransaksi">0 transaksi tercatat</small>
+                    <p class="text-muted small mb-2">Total Pembelian &amp; Pengeluaran</p>
+                    <div class="fw-bold analysis-metric-value mb-2" id="analisisTotalBiaya">Rp0</div>
+                    <small class="text-muted d-block" id="analisisRincianBiaya">Pembelian: Rp0 • Pengeluaran: Rp0</small>
                 </div>
             </div>
         </div>
@@ -84,7 +84,7 @@
                 <div class="card-body p-4">
                     <p class="text-muted small mb-2">Keuntungan Bersih (Periode)</p>
                     <div class="fw-bold analysis-metric-value mb-2" id="analisisKeuntunganBersih">Rp0</div>
-                    <small class="text-muted d-block" id="analisisStatusUntung">Pembelian - Pengeluaran</small>
+                    <small class="text-muted d-block" id="analisisStatusUntung">Pemasukan - (Pembelian + Pengeluaran)</small>
                 </div>
             </div>
         </div>
@@ -92,7 +92,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <p class="text-muted small mb-2">Kategori / Bahan Terpantau</p>
+                    <p class="text-muted small mb-2">Kategori Biaya Terpantau</p>
                     <div class="fw-bold analysis-metric-value mb-2" id="analisisJumlahKategori">0</div>
                     <small class="text-muted d-block" id="analisisKategoriTerbesar">Tertinggi: -</small>
                 </div>
@@ -105,7 +105,7 @@
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-1">Grafik Garis: Tren Pengeluaran &amp; Pembelian</h5>
-                    <p class="text-muted small mb-3">Pergerakan nominal pengeluaran dan pembelian berdasarkan tanggal</p>
+                    <p class="text-muted small mb-3">Pergerakan nominal pengeluaran operasional dan pembelian terpisah per tanggal</p>
                     <div class="analysis-chart-box">
                         <canvas id="chartExpenseLine"></canvas>
                     </div>
@@ -117,7 +117,7 @@
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-1">Grafik Keuntungan Harian</h5>
-                    <p class="text-muted small mb-3">Selisih pembelian (pemasukan) dikurangi pengeluaran per tanggal</p>
+                    <p class="text-muted small mb-3">Selisih pemasukan dikurangi total pembelian dan pengeluaran per tanggal</p>
                     <div class="analysis-chart-box">
                         <canvas id="chartProfit"></canvas>
                     </div>
@@ -128,8 +128,8 @@
         <div class="col-12 col-xl-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold mb-1">Grafik Batang: Pengeluaran per Kategori</h5>
-                    <p class="text-muted small mb-3">Perbandingan total biaya antar kategori pengeluaran</p>
+                    <h5 class="fw-bold mb-1">Grafik Batang: Biaya per Kategori</h5>
+                    <p class="text-muted small mb-3">Perbandingan total biaya pembelian &amp; pengeluaran antar kategori</p>
                     <div class="analysis-chart-box">
                         <canvas id="chartCategoryBar"></canvas>
                     </div>
@@ -140,7 +140,7 @@
         <div class="col-12 col-xl-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold mb-1">Pie / Donut Chart: Proporsi Kategori</h5>
+                    <h5 class="fw-bold mb-1">Pie / Donut Chart: Proporsi Kategori Biaya</h5>
                     <p class="text-muted small mb-3">Persentase porsi biaya tiap kategori pada periode terpilih</p>
                     <div class="analysis-chart-box">
                         <canvas id="chartCategoryPie"></canvas>
@@ -297,39 +297,75 @@ document.addEventListener('DOMContentLoaded', () => {
         return date >= cutoff;
     }
 
-    function buildDailyMap(expenses, purchases) {
+    function normalizeType(item) {
+        return String(item.type ?? '').trim().toLowerCase();
+    }
+
+    function isLinkedToPurchase(item) {
+        return item.purchase_id !== null && item.purchase_id !== undefined && item.purchase_id !== '';
+    }
+
+    function buildDailyMap(incomes, operationalExpenses, purchases) {
         const map = new Map();
-        expenses.forEach(item => {
+
+        incomes.forEach(item => {
             const key = String(item.expense_date ?? item.date ?? item.created_at ?? '').substring(0, 10) || 'Tanpa Tanggal';
-            const row = map.get(key) || { exp: 0, pur: 0 };
+            const row = map.get(key) || { inc: 0, exp: 0, pur: 0 };
+            row.inc += Number(item.amount ?? item.total ?? 0);
+            map.set(key, row);
+        });
+
+        operationalExpenses.forEach(item => {
+            const key = String(item.expense_date ?? item.date ?? item.created_at ?? '').substring(0, 10) || 'Tanpa Tanggal';
+            const row = map.get(key) || { inc: 0, exp: 0, pur: 0 };
             row.exp += Number(item.amount ?? item.total ?? 0);
             map.set(key, row);
         });
+
         purchases.forEach(item => {
             const key = String(item.purchase_date ?? item.date ?? item.created_at ?? '').substring(0, 10) || 'Tanpa Tanggal';
-            const row = map.get(key) || { exp: 0, pur: 0 };
+            const row = map.get(key) || { inc: 0, exp: 0, pur: 0 };
             row.pur += Number(item.total_price ?? item.total ?? item.amount ?? 0);
             map.set(key, row);
         });
+
         return map;
     }
 
     function renderAnalysis() {
-        const filteredExpenses = state.expenses.filter(item =>
+        const filteredExpensesAll = state.expenses.filter(item =>
             isWithinFilter(item.expense_date ?? item.date ?? item.created_at)
         );
         const filteredPurchases = state.purchases.filter(item =>
             isWithinFilter(item.purchase_date ?? item.date ?? item.created_at)
         );
 
-        const totalExp = filteredExpenses.reduce((sum, i) => sum + Number(i.amount ?? i.total ?? 0), 0);
+        const filteredIncomes = filteredExpensesAll.filter(item => normalizeType(item) === 'pemasukan');
+
+        // Hindari double-count dengan purchases: kecualikan record expenses yang punya purchase_id
+        // serta pisahkan record yang bertipe 'pemasukan'
+        const filteredOperationalExp = filteredExpensesAll.filter(item =>
+            normalizeType(item) !== 'pemasukan' && !isLinkedToPurchase(item)
+        );
+
+        const totalInc = filteredIncomes.reduce((sum, i) => sum + Number(i.amount ?? i.total ?? 0), 0);
+        const totalExp = filteredOperationalExp.reduce((sum, i) => sum + Number(i.amount ?? i.total ?? 0), 0);
         const totalPur = filteredPurchases.reduce((sum, i) => sum + Number(i.total_price ?? i.total ?? i.amount ?? 0), 0);
-        const netProfit = totalPur - totalExp;
+        const totalCost = totalPur + totalExp;
+        const netProfit = totalInc - totalCost;
 
         const categoryMap = new Map();
-        filteredExpenses.forEach(item => {
+        filteredOperationalExp.forEach(item => {
             const cat = item.category || 'Lainnya';
             const amt = Number(item.amount ?? item.total ?? 0);
+            const curr = categoryMap.get(cat) || { total: 0, count: 0 };
+            curr.total += amt;
+            curr.count += 1;
+            categoryMap.set(cat, curr);
+        });
+        filteredPurchases.forEach(item => {
+            const cat = item.category || 'Pembelian Bahan';
+            const amt = Number(item.total_price ?? item.total ?? item.amount ?? 0);
             const curr = categoryMap.get(cat) || { total: 0, count: 0 };
             curr.total += amt;
             curr.count += 1;
@@ -338,12 +374,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const sortedCategories = [...categoryMap.entries()].sort((a, b) => b[1].total - a[1].total);
         const topCategory = sortedCategories[0];
-        const dailyMap = buildDailyMap(filteredExpenses, filteredPurchases);
+        const dailyMap = buildDailyMap(filteredIncomes, filteredOperationalExp, filteredPurchases);
 
-        document.getElementById('analisisTotalPengeluaran').textContent = formatRupiah(totalExp);
-        document.getElementById('analisisJumlahTransaksi').textContent = `${filteredExpenses.length} transaksi tercatat`;
-        document.getElementById('analisisTotalPembelian').textContent = formatRupiah(totalPur);
-        document.getElementById('analisisJumlahPembelian').textContent = `${filteredPurchases.length} transaksi pembelian`;
+        document.getElementById('analisisTotalPemasukan').textContent = formatRupiah(totalInc);
+        document.getElementById('analisisJumlahPemasukan').textContent = `${filteredIncomes.length} transaksi pemasukan`;
+
+        document.getElementById('analisisTotalBiaya').textContent = formatRupiah(totalCost);
+        document.getElementById('analisisRincianBiaya').textContent =
+            `Pembelian: ${formatCompactRupiah(totalPur)} • Pengeluaran: ${formatCompactRupiah(totalExp)}`;
 
         const profitEl = document.getElementById('analisisKeuntunganBersih');
         const statusUntungEl = document.getElementById('analisisStatusUntung');
@@ -351,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
         profitEl.classList.toggle('text-success', netProfit >= 0);
         profitEl.classList.toggle('text-danger', netProfit < 0);
         if (statusUntungEl) {
-            statusUntungEl.textContent = netProfit >= 0 ? 'Surplus / Untung bersih' : 'Defisit / Pengeluaran melebihi pembelian';
+            statusUntungEl.textContent = netProfit >= 0 ? 'Surplus / Untung bersih' : 'Defisit / Biaya melebihi pemasukan';
         }
 
         document.getElementById('analisisJumlahKategori').textContent = sortedCategories.length;
@@ -362,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderLineChart(dailyMap);
         renderProfitChart(dailyMap);
         renderCategoryCharts(sortedCategories);
-        renderSummary(totalExp, totalPur, netProfit, filteredExpenses.length, topCategory);
+        renderSummary(totalInc, totalPur, totalExp, netProfit, filteredPurchases.length + filteredOperationalExp.length, topCategory);
     }
 
     function destroyChart(key) {
@@ -384,7 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 labels,
                 datasets: [
                     {
-                        label: 'Pengeluaran (Rp)',
+                        label: 'Pengeluaran Operasional (Rp)',
                         data: labels.map(k => dailyMap.get(k).exp),
                         borderColor: '#dc3545',
                         backgroundColor: 'rgba(220, 53, 69, 0.12)',
@@ -430,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const labels = [...dailyMap.keys()].sort();
         const profits = labels.map(k => {
             const row = dailyMap.get(k);
-            return row.pur - row.exp;
+            return row.inc - (row.pur + row.exp);
         });
 
         state.charts.profit = new Chart(ctx, {
@@ -488,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 data: {
                     labels,
                     datasets: [{
-                        label: 'Pengeluaran (Rp)',
+                        label: 'Biaya (Rp)',
                         data: values,
                         backgroundColor: palette
                     }]
@@ -541,16 +579,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderSummary(totalExp, totalPur, netProfit, trxCount, topCategory) {
+    function renderSummary(totalInc, totalPur, totalExp, netProfit, costTrxCount, topCategory) {
         const el = document.getElementById('analysisSummary');
         if (!el) return;
 
         const lines = [
-            `Pada rentang data terpilih, tercatat ${trxCount} transaksi pengeluaran dengan total pengeluaran ${formatRupiah(totalExp)}, total pembelian ${formatRupiah(totalPur)}, dan keuntungan bersih ${formatRupiah(netProfit)}.`,
+            `Pada rentang data terpilih, total pemasukan sebesar ${formatRupiah(totalInc)}, total pembelian ${formatRupiah(totalPur)}, pengeluaran operasional ${formatRupiah(totalExp)} (${costTrxCount} transaksi biaya), dan keuntungan bersih ${formatRupiah(netProfit)}.`,
             topCategory
-                ? `Kategori dengan pengeluaran tertinggi adalah "${topCategory[0]}" sebesar ${formatRupiah(topCategory[1].total)} (${topCategory[1].count} transaksi).`
-                : 'Belum ada data kategori pengeluaran pada periode yang dipilih.',
-            'Gunakan grafik keuntungan harian dan grafik garis untuk memantau hari dengan selisih positif maupun minus.'
+                ? `Kategori biaya tertinggi adalah "${topCategory[0]}" sebesar ${formatRupiah(topCategory[1].total)} (${topCategory[1].count} transaksi).`
+                : 'Belum ada data kategori biaya pada periode yang dipilih.',
+            'Pengeluaran operasional dan pembelian sudah dipisahkan agar tidak saling menumpuk atau terhitung ganda pada grafik maupun keuntungan harian.'
         ];
 
         el.innerHTML = lines.map(item => `<li class="mb-2">• ${escapeHTML(item)}</li>`).join('');
