@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Catatan - UMKM Manager')
@@ -124,6 +123,16 @@
 ========================= --}}
 @section('content')
 
+@php
+    $isEnglish = app()->getLocale() === 'en';
+    $editorPlaceholder = $isEnglish
+        ? 'Write UMKM operational notes here...'
+        : 'Tuliskan catatan operasional UMKM di sini...';
+    $emptyContentMessage = $isEnglish
+        ? 'Note content cannot be empty!'
+        : 'Isi catatan tidak boleh kosong!';
+@endphp
+
 <div class="container-fluid px-0">
 
     {{-- HEADER --}}
@@ -195,8 +204,8 @@
                 </div>
 
 
-                {{-- ISI CATATAN --}}
-                <div class="mb-3">
+                {{-- ISI CATATAN (DIKECUALIKAN DARI TRANSLATE DOM QUILL) --}}
+                <div class="mb-3 notranslate" translate="no">
 
                     <label class="form-label fw-semibold">
                         Isi Catatan
@@ -204,7 +213,7 @@
 
 
                     {{-- TOOLBAR QUILL --}}
-                    <div id="toolbar">
+                    <div id="toolbar" class="notranslate" translate="no">
 
                         {{-- Heading --}}
                         <span class="ql-formats">
@@ -256,7 +265,7 @@
 
 
                     {{-- AREA EDITOR --}}
-                    <div id="editor"></div>
+                    <div id="editor" class="notranslate" translate="no"></div>
 
 
                     {{-- FIELD UNTUK DIKIRIM KE LARAVEL --}}
@@ -345,7 +354,7 @@
 
 
                     {{-- ISI CATATAN --}}
-                    <div class="note-content">
+                    <div class="note-content notranslate" translate="no">
                         {!! $note->content !!}
                     </div>
 
@@ -406,7 +415,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const quill = new Quill('#editor', {
         theme: 'snow',
-        placeholder: 'Tuliskan catatan operasional UMKM di sini...',
+        placeholder: @json($editorPlaceholder),
         modules: {
             toolbar: '#toolbar'
         }
@@ -420,7 +429,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (text.length === 0) {
             event.preventDefault();
-            alert('Isi catatan tidak boleh kosong!');
+            alert(@json($emptyContentMessage));
             return;
         }
 

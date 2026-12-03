@@ -12,6 +12,7 @@ class Expense extends Model
         'purchase_id',
         'title',
         'category',
+        'type',
         'amount',
         'expense_date',
         'description',
